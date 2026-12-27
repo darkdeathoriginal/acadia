@@ -17,16 +17,16 @@ export default function Notice({
     <div
       role={isError ? "alert" : "status"}
       className={`flex gap-3 rounded-control p-4 text-small ${
-        isError ? "bg-redpen-wash" : "bg-sunken"
+        isError ? "bg-glow/15" : "bg-well"
       }`}
     >
       <Icon
         aria-hidden
         size={20}
-        className={`shrink-0 ${isError ? "text-redpen" : "text-pen"}`}
+        className={`shrink-0 ${isError ? "text-glow" : "text-accent"}`}
       />
       <div>
-        {title && <p className="font-semibold">{title}</p>}
+        {title && <p className="font-display text-body font-bold">{title}</p>}
         {children}
       </div>
     </div>
@@ -35,7 +35,7 @@ export default function Notice({
 
 export function LoadError({ what }: { what: string }) {
   return (
-    <div className="p-5 md:px-10">
+    <div className="col-span-full">
       <Notice tone="error" title={`Couldn’t load your ${what}`}>
         <p>Check your connection, then refresh the page.</p>
       </Notice>

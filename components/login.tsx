@@ -38,7 +38,7 @@ export default function Login() {
 
   const router = useRouter();
   const params = useSearchParams();
-  const redirect = params.get("redirect") || "/attendance";
+  const redirect = params.get("redirect") || "/today";
 
   // Redirect if already logged in
   useEffect(() => {
@@ -106,17 +106,17 @@ export default function Login() {
 
       const hostname = window.location.hostname;
 
-const options:any = {
-  expires: 30,
-  path: "/",
-};
+      const options: any = {
+        expires: 30,
+        path: "/",
+      };
 
-// Only set domain if it's acadia.works
-if (hostname.includes("acadia.works")) {
-  options.domain = ".acadia.works";
-}
+      // Only set domain if it's acadia.works
+      if (hostname.includes("acadia.works")) {
+        options.domain = ".acadia.works";
+      }
 
-cookie.set("token", data.token, options);
+      cookie.set("token", data.token, options);
       router.push(redirect);
     } catch (e: any) {
       setErr(e.message || "Something went wrong");
@@ -144,17 +144,17 @@ cookie.set("token", data.token, options);
 
       const hostname = window.location.hostname;
 
-const options:any = {
-  expires: 30,
-  path: "/",
-};
+      const options: any = {
+        expires: 30,
+        path: "/",
+      };
 
-// Only set domain if it's acadia.works
-if (hostname.includes("acadia.works")) {
-  options.domain = ".acadia.works";
-}
+      // Only set domain if it's acadia.works
+      if (hostname.includes("acadia.works")) {
+        options.domain = ".acadia.works";
+      }
 
-cookie.set("token", data.token, options);
+      cookie.set("token", data.token, options);
       router.push(redirect);
     } catch (e: any) {
       setErr(e.message || "Failed to logout other sessions");
@@ -258,7 +258,7 @@ cookie.set("token", data.token, options);
         </Button>
         <Link
           href="/forgot-password"
-          className="self-start font-medium text-pen hover:underline"
+          className="self-start font-medium text-accent hover:underline"
         >
           Forgot your password?
         </Link>

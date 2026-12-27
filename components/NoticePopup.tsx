@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
-import { buttonClass, IconButton } from "./ui/Button";
+import { buttonClass } from "./ui/Button";
+import Sheet from "./ui/Sheet";
 
 // Simple cookie utility (remains unchanged)
 const setCookie = (name, value, days) => {
@@ -52,72 +53,43 @@ export const NoticePopup = ({
     }
   };
 
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) {
-      handleClose();
-    }
-  };
-
-  if (!showNotice) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
-      onClick={handleBackdropClick}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="max-h-full w-full max-w-md overflow-y-auto rounded-panel bg-raised p-5"
-      >
-        <div className="mb-3 flex items-start justify-between gap-4">
-          <h2 className="font-condensed text-title">{title}</h2>
-          <IconButton
-            label="Close"
-            className="-mr-2 -mt-2"
-            onClick={handleClose}
-          >
-            <X size={22} />
-          </IconButton>
-        </div>
+    <Sheet open={showNotice} onClose={handleClose} title={title}>
+      {image && (
+        /* The image is a link that opens full size in a new tab */
+        <a
+          href={image}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-4 block overflow-hidden rounded-control bg-well"
+          title="Click to view full image"
+        >
+          <img
+            src={image}
+            alt={imageAlt}
+            className="max-h-96 w-full object-contain"
+          />
+        </a>
+      )}
 
-        {image && (
-          /* The image is a link that opens full size in a new tab */
-          <a
-            href={image}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mb-4 block rounded-control bg-sunken"
-            title="Click to view full image"
-          >
-            <img
-              src={image}
-              alt={imageAlt}
-              className="max-h-96 w-full object-contain"
-            />
-          </a>
-        )}
+      {description && (
+        <p className="mb-6 whitespace-pre-line text-fg-2">
+          {description.trim()}
+        </p>
+      )}
 
-        {description && (
-          <p className="mb-5 whitespace-pre-line text-ink-2">
-            {description.trim()}
-          </p>
-        )}
-
-        {link && (
-          <a
-            href={link}
-            className={`${buttonClass("primary")} w-full`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => onLinkClick?.()}
-          >
-            {linkAlt}
-            <ExternalLink aria-hidden size={18} />
-          </a>
-        )}
-      </div>
-    </div>
+      {link && (
+        <a
+          href={link}
+          className={`${buttonClass("primary")} w-full`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onLinkClick?.()}
+        >
+          {linkAlt}
+          <ExternalLink aria-hidden size={18} />
+        </a>
+      )}
+    </Sheet>
   );
 };

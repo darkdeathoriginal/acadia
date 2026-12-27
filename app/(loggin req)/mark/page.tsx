@@ -1,4 +1,3 @@
-import LoginChecker from "@/components/LoginChecker";
 import Mark from "@/components/pages/Mark";
 import React from "react";
 
@@ -20,9 +19,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return (
-    <LoginChecker>
-      <Mark />
-    </LoginChecker>
-  );
+  return <Mark />;
 }

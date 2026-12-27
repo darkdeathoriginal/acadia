@@ -1,5 +1,4 @@
-import LoginChecker from "@/components/LoginChecker";
-import Timetable from "@/components/Timetable";
+import Timetable from "@/components/pages/Timetable";
 import React from "react";
 
 export const metadata = {
@@ -26,9 +25,5 @@ export const metadata = {
 };
 
 export default function page() {
-  return (
-    <LoginChecker>
-      <Timetable tm={false} section={null} />
-    </LoginChecker>
-  );
+  return <Timetable />;
 }

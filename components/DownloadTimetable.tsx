@@ -1,14 +1,14 @@
 import { delCookie, fetchWithCache } from "@/utils/helpers";
-import { generateTimetable, variants } from "@/utils/timetable";
-import { Download } from "lucide-react";
+import { generateTimetable, variantNames, variants } from "@/utils/timetable";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import HorizontalScroll from "./HorizontalScroll";
-import CustomModal from "./Modal";
 import Spinner from "./spinner";
 import Button, { IconButton } from "./ui/Button";
+import Sheet from "./ui/Sheet";
 
 export default function DownloadTimetable({ timetable, section = "" }) {
-  const icon = <Download size={22} />;
+  const icon = <Download size={20} />;
   const [temp, setTemp] = useState(icon);
   const [user, setUser] = useState({ section });
   const [showModal, setShowModal] = useState(false);
@@ -26,7 +26,7 @@ export default function DownloadTimetable({ timetable, section = "" }) {
               next: { revalidate: 1 },
             },
             "cache_user",
-            { setState: setUser }
+            { setState: setUser },
           );
         } catch (error) {
           if (error?.error == "Invalid cookie") {
@@ -44,67 +44,77 @@ export default function DownloadTimetable({ timetable, section = "" }) {
   };
   return (
     <div>
-      <IconButton label="Download timetable" onClick={() => handleClick()}>
+      <IconButton
+        label="Download timetable"
+        tone="card"
+        onClick={() => handleClick()}
+      >
         {temp}
       </IconButton>
-      {user && timetable && (
-        <CustomModal
-          isOpen={showModal}
-          onRequestClose={() => setShowModal(false)}
-          label="Download timetable"
-        >
-          {showModal && (
-            <div className="flex w-[calc(100vw-2rem)] max-w-3xl flex-col items-center gap-4 rounded-panel bg-raised p-4 text-ink">
-              <div className="w-full">
-                <h2 className="text-heading">Download timetable</h2>
-                <p className="text-small text-ink-2">
-                  Swipe to pick a style. {position + 1} of {variants.length}
-                </p>
-              </div>
-              <HorizontalScroll
-                elements={variants.map((v, i) => {
-                  return (
-                    <CreateCanvas
-                      user={user}
-                      timetable={timetable}
-                      variant={v}
-                      room={room}
-                      key={i}
-                    />
-                  );
-                })}
-                position={position}
-                setPercentage={() => {}}
-                setPosition={setPosition}
-                updatePosition={true}
+      <Sheet
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="Download timetable"
+        subtitle="Swipe or use the arrows to pick a style"
+        wide
+      >
+        <div className="overflow-hidden rounded-control">
+          <HorizontalScroll
+            elements={variants.map((v, i) => (
+              <CreateCanvas
+                user={user}
+                timetable={timetable}
+                variant={v}
+                room={room}
+                key={i}
               />
-              <div className="flex gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setShowModal(false);
-                  }}
-                >
-                  Close
-                </Button>
-                <Button
-                  onClick={() => {
-                    generateTimetable(
-                      timetable,
-                      user.section,
-                      variants[position],
-                      true,
-                      room
-                    );
-                  }}
-                >
-                  Download
-                </Button>
-              </div>
-            </div>
-          )}
-        </CustomModal>
-      )}
+            ))}
+            position={position}
+            setPercentage={() => {}}
+            setPosition={setPosition}
+            updatePosition={true}
+          />
+        </div>
+        <div className="mt-4 flex items-center justify-between">
+          <IconButton
+            label="Previous style"
+            disabled={position === 0}
+            onClick={() => setPosition(position - 1)}
+          >
+            <ChevronLeft size={20} />
+          </IconButton>
+          <p aria-live="polite" className="text-center">
+            <span className="block font-display text-heading">
+              {variantNames[variants[position]]}
+            </span>
+            <span className="text-small text-fg-3">
+              {position + 1} of {variants.length}
+            </span>
+          </p>
+          <IconButton
+            label="Next style"
+            disabled={position === variants.length - 1}
+            onClick={() => setPosition(position + 1)}
+          >
+            <ChevronRight size={20} />
+          </IconButton>
+        </div>
+        <Button
+          className="mt-4 w-full"
+          onClick={() => {
+            generateTimetable(
+              timetable,
+              user.section,
+              variants[position],
+              true,
+              room,
+            );
+          }}
+        >
+          <Download size={20} aria-hidden />
+          Download image
+        </Button>
+      </Sheet>
     </div>
   );
 }
@@ -117,7 +127,7 @@ function CreateCanvas({ user, timetable, variant, room }) {
       user.section,
       variant,
       false,
-      room
+      room,
     );
     canvas.className = "w-full object-contain";
     canvasRef.current.replaceChildren(canvas);

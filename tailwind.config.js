@@ -1,56 +1,57 @@
-const plugin = require("tailwindcss/plugin");
-
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // Touch screens would otherwise keep the hover state after a tap
+  future: { hoverOnlyWhenSupported: true },
   content: [
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.{js,ts}",
   ],
   theme: {
     extend: {
       // Values live in app/globals.css, usage rules in DESIGN.md.
       colors: {
-        paper: token("paper"),
-        raised: token("raised"),
-        sunken: token("sunken"),
-        rule: token("rule"),
-        edge: token("edge"),
-        ink: {
-          DEFAULT: token("ink"),
-          2: token("ink-2"),
-          3: token("ink-3"),
-        },
-        pen: token("pen"),
-        marker: token("marker"),
-        "on-pen": token("on-pen"),
-        "on-marker": token("on-marker"),
-        redpen: { DEFAULT: token("redpen"), wash: token("redpen-wash") },
+        bg: token("bg"),
+        card: token("card"),
+        well: token("well"),
+        line: token("line"),
+        fg: { DEFAULT: token("fg"), 2: token("fg-2"), 3: token("fg-3") },
+        accent: token("accent"),
+        "on-accent": token("on-accent"),
+        sun: token("sun"),
+        glow: token("glow"),
+        mint: token("mint"),
+        heather: token("heather"),
+        rose: token("rose"),
+        teal: token("teal"),
       },
       fontFamily: {
-        sans: ["var(--font-anek)", "system-ui", "sans-serif"],
+        sans: ["var(--font-text)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       fontSize: {
-        figure: ["2.75rem", { lineHeight: "2.5rem", fontWeight: "700" }],
-        title: ["1.75rem", { lineHeight: "2rem", fontWeight: "700" }],
-        heading: ["1.1875rem", { lineHeight: "1.5rem", fontWeight: "600" }],
+        hero: [
+          "4rem",
+          { lineHeight: "1", letterSpacing: "-0.04em", fontWeight: "800" },
+        ],
+        title: [
+          "1.75rem",
+          { lineHeight: "2rem", letterSpacing: "-0.02em", fontWeight: "800" },
+        ],
+        heading: [
+          "1.125rem",
+          { lineHeight: "1.4rem", letterSpacing: "-0.01em", fontWeight: "700" },
+        ],
         body: ["1rem", { lineHeight: "1.5rem" }],
         small: ["0.875rem", { lineHeight: "1.25rem" }],
+        tiny: ["0.75rem", { lineHeight: "1rem", fontWeight: "600" }],
       },
-      borderRadius: {
-        control: "6px",
-        panel: "12px",
-      },
+      opacity: { 15: "0.15" },
+      borderRadius: { control: "14px", card: "24px", sheet: "32px" },
+      boxShadow: { card: "var(--shadow-card)", float: "var(--shadow-float)" },
     },
   },
-  plugins: [
-    plugin(({ addUtilities }) => {
-      // Anek Latin's width axis: condensed for figures and titles.
-      addUtilities({
-        ".font-condensed": { "font-stretch": "75%" },
-        ".font-narrow": { "font-stretch": "87.5%" },
-      });
-    }),
-  ],
+  plugins: [],
 };

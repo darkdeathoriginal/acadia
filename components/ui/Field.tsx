@@ -3,12 +3,12 @@ import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import React, { useId, useState } from "react";
 
 const control =
-  "w-full rounded-control border bg-raised px-3 text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-pen disabled:opacity-60";
+  "w-full rounded-control border bg-well px-4 text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60";
 
 const Label = ({ htmlFor, children }) => (
   <label
     htmlFor={htmlFor}
-    className="mb-1.5 block text-small font-medium text-ink-2"
+    className="mb-1.5 block text-small font-medium text-fg-2"
   >
     {children}
   </label>
@@ -36,8 +36,8 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
             type={isPassword && show ? "text" : type}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            className={`${control} h-12 ${isPassword ? "pr-12" : ""} ${
-              error ? "border-redpen" : "border-edge"
+            className={`${control} h-[3.25rem] ${isPassword ? "pr-12" : ""} ${
+              error ? "border-glow" : "border-fg-3/60"
             }`}
             {...props}
           />
@@ -46,20 +46,20 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               type="button"
               aria-label={show ? "Hide password" : "Show password"}
               onClick={() => setShow((s) => !s)}
-              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-control text-ink-3 hover:text-ink"
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-control text-fg-3 hover:text-fg"
             >
               {show ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
           )}
         </div>
         {error && (
-          <p id={`${id}-error`} className="mt-1.5 text-small text-redpen">
+          <p id={`${id}-error`} className="mt-1.5 text-small text-glow">
             {error}
           </p>
         )}
       </div>
     );
-  }
+  },
 );
 
 type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
@@ -77,7 +77,7 @@ export function Select({ label, hideLabel, children, ...props }: SelectProps) {
         <select
           id={id}
           aria-label={hideLabel ? label : undefined}
-          className={`${control} h-12 appearance-none border-edge pr-10`}
+          className={`${control} h-[3.25rem] appearance-none border-fg-3/60 pr-10`}
           {...props}
         >
           {children}
@@ -85,7 +85,7 @@ export function Select({ label, hideLabel, children, ...props }: SelectProps) {
         <ChevronDown
           aria-hidden
           size={20}
-          className="pointer-events-none absolute right-3 top-3.5 text-ink-3"
+          className="pointer-events-none absolute right-4 top-4 text-fg-3"
         />
       </div>
     </div>
@@ -100,7 +100,11 @@ export function TextArea({
   return (
     <div>
       <Label htmlFor={id}>{label}</Label>
-      <textarea id={id} className={`${control} border-edge py-3`} {...props} />
+      <textarea
+        id={id}
+        className={`${control} border-fg-3/60 py-3`}
+        {...props}
+      />
     </div>
   );
 }

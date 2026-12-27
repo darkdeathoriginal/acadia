@@ -85,7 +85,7 @@ export function delCookie(redirection = true) {
 
   sessionStorage.clear();
 
-  const nextPath = redirection ? window.location.pathname : "/attendance";
+  const nextPath = redirection ? window.location.pathname : "/today";
   window.location.href = "/login?redirect=" + nextPath;
 }
 

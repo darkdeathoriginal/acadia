@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import cookie from "js-cookie";
-import Header from "../Header";
+import PageHeader, { PageBody } from "../PageHeader";
 import { fillFeedback, delCookie } from "@/utils/helpers";
 import Spinner from "../spinner";
 import Button from "../ui/Button";
 import { Select, TextArea } from "../ui/Field";
+import Card from "../ui/Card";
 import Notice from "../ui/Notice";
 
 const remarks = [
@@ -66,7 +67,7 @@ export default function Feedback() {
         token,
         model,
         comment,
-        selectedRemark
+        selectedRemark,
       );
 
       const response = await fetch("/api/feedback", {
@@ -89,12 +90,12 @@ export default function Feedback() {
         setTimeout(() => {
           delCookie();
           window.location.href = `/login?redirect=${encodeURIComponent(
-            window.location.pathname
+            window.location.pathname,
           )}`;
         }, 3000);
       } else {
         setSubmitError(
-          "An error occurred while submitting feedback. Please try again."
+          "An error occurred while submitting feedback. Please try again.",
         );
       }
     } finally {
@@ -110,71 +111,73 @@ export default function Feedback() {
   }, [submitted]);
 
   return (
-    <div>
-      <Header title="Auto feedback" />
-      <div className="flex max-w-lg flex-col gap-6 px-5 pb-10 md:px-10">
-        {(fetchError || submitError) && (
-          <Notice tone="error" title="Something went wrong">
-            <p>{fetchError || submitError}</p>
-          </Notice>
-        )}
+    <>
+      <PageHeader title="Auto feedback" />
+      <PageBody className="-mt-16">
+        <Card className="flex max-w-xl flex-col gap-6 p-6">
+          {(fetchError || submitError) && (
+            <Notice tone="error" title="Something went wrong">
+              <p>{fetchError || submitError}</p>
+            </Notice>
+          )}
 
-        {loading && <Spinner text="Checking your feedback status" />}
+          {loading && <Spinner text="Checking your feedback status" />}
 
-        {(data?.isCompleted || submitted) && (
-          <Notice title={submitted ? "Feedback submitted" : "All done"}>
-            <p>
-              {submitted
-                ? "Taking you back to attendance."
-                : "You’ve already submitted feedback."}
-            </p>
-          </Notice>
-        )}
+          {(data?.isCompleted || submitted) && (
+            <Notice title={submitted ? "Feedback submitted" : "All done"}>
+              <p>
+                {submitted
+                  ? "Taking you back to Today."
+                  : "You’ve already submitted feedback."}
+              </p>
+            </Notice>
+          )}
 
-        {!loading && !fetchError && !data?.isCompleted && !submitted && (
-          <>
-            <p className="text-ink-2">
-              Fills in the{" "}
-              <a
-                href="https://academia.srmist.edu.in/#Course_Feedback"
-                target="_"
-                className="font-medium text-pen underline"
-              >
-                Academia course feedback
-              </a>{" "}
-              form for every subject at once.
-            </p>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <Select
-                label="Remark"
-                value={selectedRemark}
-                onChange={(e) => setSelectedRemark(e.target.value)}
-                required={false}
-                disabled={submitting}
-              >
-                <option value="">Random</option>
-                {remarks.map((remark) => (
-                  <option key={remark.code} value={remark.code}>
-                    {remark.name}
-                  </option>
-                ))}
-              </Select>
-              <TextArea
-                label="Comment"
-                name="comment"
-                rows={4}
-                placeholder="Sent with every subject"
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                required
-              />
-              <Button type="submit" loading={submitting}>
-                {submitting ? "Submitting" : "Submit feedback"}
-              </Button>
-            </form>
-          </>
-        )}
-      </div>
-    </div>
+          {!loading && !fetchError && !data?.isCompleted && !submitted && (
+            <>
+              <p className="text-fg-2">
+                Fills in the{" "}
+                <a
+                  href="https://academia.srmist.edu.in/#Course_Feedback"
+                  target="_"
+                  className="font-medium text-accent underline"
+                >
+                  Academia course feedback
+                </a>{" "}
+                form for every subject at once.
+              </p>
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <Select
+                  label="Remark"
+                  value={selectedRemark}
+                  onChange={(e) => setSelectedRemark(e.target.value)}
+                  required={false}
+                  disabled={submitting}
+                >
+                  <option value="">Random</option>
+                  {remarks.map((remark) => (
+                    <option key={remark.code} value={remark.code}>
+                      {remark.name}
+                    </option>
+                  ))}
+                </Select>
+                <TextArea
+                  label="Comment"
+                  name="comment"
+                  rows={4}
+                  placeholder="Sent with every subject"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  required
+                />
+                <Button type="submit" loading={submitting}>
+                  {submitting ? "Submitting" : "Submit feedback"}
+                </Button>
+              </form>
+            </>
+          )}
+        </Card>
+      </PageBody>
+    </>
   );
 }

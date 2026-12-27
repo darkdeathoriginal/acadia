@@ -1,46 +1,29 @@
 import React from "react";
+import Card from "./Card";
 
-const Bar = ({ className }) => <div className={`bg-sunken ${className}`} />;
-
-const Loading = ({ children }) => (
-  <div role="status" className="animate-pulse">
-    <span className="sr-only">Loading</span>
-    {children}
-  </div>
+const Bar = ({ className }) => (
+  <div className={`rounded-full bg-well ${className}`} />
 );
 
-export function RegisterSkeleton({ rows = 5 }) {
+/** Stand-ins for a list of cards. The caller lays them out like the real ones. */
+export default function CardSkeletons({ count = 4 }) {
   return (
-    <Loading>
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="border-b border-rule px-5 py-5 md:px-10">
-          <div className="flex justify-between gap-6">
-            <div className="grow">
-              <Bar className="h-5 w-3/5" />
-              <Bar className="mt-2 h-4 w-2/5" />
-            </div>
-            <Bar className="h-10 w-12" />
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <Card key={i} className="flex animate-pulse gap-4 p-5">
+          <div className="grow">
+            <Bar className="h-5 w-3/4" />
+            <Bar className="mt-3 h-4 w-1/2" />
+            <Bar className="mt-5 h-7 w-28" />
           </div>
-          <Bar className="mt-5 h-2 w-full" />
-        </div>
+          <Bar className="h-[4.5rem] w-[4.5rem] shrink-0" />
+          {i === 0 && (
+            <span role="status" className="sr-only">
+              Loading
+            </span>
+          )}
+        </Card>
       ))}
-    </Loading>
-  );
-}
-
-export function TableSkeleton({ rows = 12 }) {
-  return (
-    <Loading>
-      {Array.from({ length: rows }).map((_, i) => (
-        <div
-          key={i}
-          className="flex gap-6 border-b border-rule px-5 py-3 md:px-10"
-        >
-          <Bar className="h-5 w-10" />
-          <Bar className="h-5 grow" />
-          <Bar className="h-5 w-5" />
-        </div>
-      ))}
-    </Loading>
+    </>
   );
 }

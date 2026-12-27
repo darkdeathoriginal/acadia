@@ -1,110 +1,146 @@
 "use client";
 
-import Header from "@/components/Header";
+import { Plus, Trash2 } from "lucide-react";
 import React, { useState } from "react";
-import Button from "../ui/Button";
+import PageHeader, { PageBody } from "../PageHeader";
+import Button, { IconButton } from "../ui/Button";
+import Card from "../ui/Card";
 import { Select } from "../ui/Field";
+import Ring from "../ui/Ring";
+
+const GRADES = [
+  ["O", 10],
+  ["A+", 9],
+  ["A", 8],
+  ["B+", 7],
+  ["B", 6],
+  ["C", 5],
+] as const;
+
+type Row = { id: number; grade: string; credits: string };
+
+const emptyRows = (): Row[] =>
+  Array.from({ length: 6 }, (_, id) => ({ id, grade: "0", credits: "0" }));
 
 export default function CgpaCalculator() {
-  const [cgpa, setCgpa] = useState<string | null>(null);
+  const [rows, setRows] = useState<Row[]>(emptyRows);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const rows = Array.from(
-      document.querySelectorAll<HTMLDivElement>(".gpa-row")
-    );
-    let totalPoints = 0;
-    let totalCredits = 0;
+  // Courses without a grade, or graded P or F, don't count towards the average.
+  const counted = rows.filter((r) => Number(r.grade) && Number(r.credits));
+  const credits = counted.reduce((t, r) => t + Number(r.credits), 0);
+  const points = counted.reduce(
+    (t, r) => t + Number(r.grade) * Number(r.credits),
+    0,
+  );
+  const cgpa = credits ? points / credits : 0;
 
-    rows.forEach((row) => {
-      const gradeSel = row.querySelector<HTMLSelectElement>(
-        "select[name=grades]"
-      )!;
-      const creditSel = row.querySelector<HTMLSelectElement>(
-        "select[name=credits]"
-      )!;
-      const grade = Number(gradeSel.value);
-      const credit = Number(creditSel.value);
-      if (grade && credit) {
-        totalPoints += grade * credit;
-        totalCredits += credit;
-      }
-    });
-
-    setCgpa(totalCredits ? (totalPoints / totalCredits).toFixed(2) : "0.00");
-  };
-
-  const handleClear = () => {
-    document.querySelectorAll("select").forEach((sel) => (sel.value = "0"));
-    setCgpa(null);
-  };
+  const update = (id: number, change: Partial<Row>) =>
+    setRows(rows.map((r) => (r.id === id ? { ...r, ...change } : r)));
 
   return (
     <>
-      <Header title="CGPA calculator" />
-      <main className="px-5 pb-10 md:px-10">
-        <form onSubmit={handleSubmit} className="max-w-xl">
-          <ol className="border-t border-rule">
-            {Array.from({ length: 9 }).map((_, idx) => (
-              <li
-                key={idx}
-                className="gpa-row grid grid-cols-[1.5rem_1fr_1fr] items-center gap-3 border-b border-rule py-2.5"
+      <PageHeader title="CGPA calculator" />
+      <PageBody className="-mt-16">
+        <div className="grid items-start gap-3 lg:grid-cols-[20rem_1fr] lg:gap-6">
+          <Card className="z-10 flex items-center gap-5 p-5 lg:sticky lg:top-6 lg:flex-col lg:py-8 lg:text-center">
+            <Ring value={cgpa * 10} size={116} stroke={12}>
+              <span className="text-[1.75rem] tracking-tight">
+                {credits ? cgpa.toFixed(2) : "–"}
+              </span>
+            </Ring>
+            <div aria-live="polite">
+              <h2 className="font-display text-heading">
+                {credits ? `CGPA ${cgpa.toFixed(2)}` : "Add your grades"}
+              </h2>
+              <p className="mt-1 text-small text-fg-2">
+                {credits
+                  ? `${counted.length} ${
+                      counted.length === 1 ? "course" : "courses"
+                    }, ${credits} credits`
+                  : "Your CGPA updates as you go."}
+              </p>
+            </div>
+          </Card>
+
+          <div>
+            <ol className="flex flex-col gap-2.5">
+              {rows.map((row, i) => (
+                <li key={row.id}>
+                  <Card className="flex items-center gap-2.5 p-2.5 pl-4">
+                    <span className="w-5 font-display font-bold text-fg-3">
+                      {i + 1}
+                    </span>
+                    <div className="grid grow grid-cols-2 gap-2.5">
+                      <Select
+                        label={`Course ${i + 1} grade`}
+                        hideLabel
+                        value={row.grade}
+                        onChange={(e) =>
+                          update(row.id, { grade: e.target.value })
+                        }
+                      >
+                        <option value="0">Grade</option>
+                        {GRADES.map(([name, value]) => (
+                          <option key={name} value={value}>
+                            {name}
+                          </option>
+                        ))}
+                        <option value="P">P / F</option>
+                      </Select>
+                      <Select
+                        label={`Course ${i + 1} credits`}
+                        hideLabel
+                        value={row.credits}
+                        onChange={(e) =>
+                          update(row.id, { credits: e.target.value })
+                        }
+                      >
+                        <option value="0">Credits</option>
+                        {[1, 2, 3, 4, 5, 6, 7].map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    <IconButton
+                      label={`Remove course ${i + 1}`}
+                      tone="plain"
+                      disabled={rows.length === 1}
+                      onClick={() =>
+                        setRows(rows.filter((r) => r.id !== row.id))
+                      }
+                    >
+                      <Trash2 size={18} />
+                    </IconButton>
+                  </Card>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 flex gap-3">
+              <Button
+                className="grow"
+                onClick={() =>
+                  setRows([
+                    ...rows,
+                    {
+                      id: Math.max(...rows.map((r) => r.id)) + 1,
+                      grade: "0",
+                      credits: "0",
+                    },
+                  ])
+                }
               >
-                <span className="font-condensed text-heading text-ink-3">
-                  {idx + 1}
-                </span>
-
-                <Select
-                  name="grades"
-                  required
-                  label={`Course ${idx + 1} grade`}
-                  hideLabel
-                >
-                  <option value="0">Grade</option>
-                  <option value="10">O</option>
-                  <option value="9">A+</option>
-                  <option value="8">A</option>
-                  <option value="7">B+</option>
-                  <option value="6">B</option>
-                  <option value="5">C</option>
-                  <option value="0">P / F</option>
-                </Select>
-
-                <Select
-                  name="credits"
-                  required
-                  label={`Course ${idx + 1} credits`}
-                  hideLabel
-                >
-                  <option value="0">Credits</option>
-                  {[1, 2, 3, 4, 5, 6, 7].map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </Select>
-              </li>
-            ))}
-          </ol>
-
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex items-center gap-3 bg-paper py-4 md:bottom-0">
-            <Button type="submit">Calculate</Button>
-            <Button variant="secondary" onClick={handleClear} type="button">
-              Clear
-            </Button>
-            <p role="status" className="ml-auto text-right">
-              {cgpa && (
-                <>
-                  <span className="block font-condensed text-figure">
-                    {cgpa}
-                  </span>
-                  <span className="text-small text-ink-2">CGPA</span>
-                </>
-              )}
-            </p>
+                <Plus size={20} aria-hidden />
+                Add course
+              </Button>
+              <Button variant="secondary" onClick={() => setRows(emptyRows())}>
+                Clear
+              </Button>
+            </div>
           </div>
-        </form>
-      </main>
+        </div>
+      </PageBody>
     </>
   );
 }

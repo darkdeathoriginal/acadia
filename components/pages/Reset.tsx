@@ -336,7 +336,7 @@ export default function Reset() {
           <>
             <div className="flex items-center gap-2">
               {/* Always white: captchas are drawn for a light background */}
-              <div className="flex h-24 grow items-center justify-center rounded-control border border-edge bg-white">
+              <div className="flex h-24 grow items-center justify-center rounded-control border border-fg-3/60 bg-white">
                 <Image
                   src={captchaRef.current.image}
                   alt="Security captcha"
@@ -376,13 +376,13 @@ export default function Reset() {
               autoComplete="one-time-code"
               {...field("otp")}
             />
-            <p className="flex justify-between text-small text-ink-2">
+            <p className="flex justify-between text-small text-fg-2">
               Didn’t get it?
               <button
                 type="button"
                 disabled={resendCooldown > 0 || resending}
                 onClick={resendOtp}
-                className="font-medium text-pen hover:underline disabled:text-ink-3 disabled:no-underline"
+                className="font-medium text-accent hover:underline disabled:text-fg-3 disabled:no-underline"
               >
                 {resending
                   ? "Resending..."

@@ -1,3 +1,5 @@
+import { drawTimetable, imageThemes } from "@/lib/timetableImage";
+
 const canvasWidth = 1920;
 const canvasHeight = 1200;
 
@@ -486,9 +488,19 @@ const v4 = (tm, section = "", room, { rows, cols }) => {
   return renderTimetable(tm, section, room, { rows, cols }, config);
 };
 const variantFunctions = {
+  night: (tm, section) => drawTimetable(tm, section, imageThemes.night),
+  morning: (tm, section) => drawTimetable(tm, section, imageThemes.morning),
   v1,
   v2,
   v3,
   v4,
 };
 export const variants = Object.keys(variantFunctions);
+export const variantNames = {
+  night: "Night",
+  morning: "Morning",
+  v1: "Grid",
+  v2: "Blocks",
+  v3: "Charcoal",
+  v4: "Poster",
+};

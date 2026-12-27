@@ -2,8 +2,9 @@ import React from "react";
 import Spinner from "../spinner";
 
 const variants = {
-  primary: "bg-pen text-on-pen hover:bg-pen/85",
-  secondary: "border border-edge text-ink hover:bg-sunken",
+  primary:
+    "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_20px_-10px_rgb(var(--accent)/0.7)] hover:brightness-110",
+  secondary: "bg-well text-fg hover:brightness-110",
 };
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -12,7 +13,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function buttonClass(variant: keyof typeof variants = "primary") {
-  return `inline-flex h-12 items-center justify-center gap-2 rounded-control px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]}`;
+  return `inline-flex h-[3.25rem] items-center justify-center gap-2 rounded-control px-6 font-display font-bold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${variants[variant]}`;
 }
 
 export default function Button({
@@ -36,19 +37,29 @@ export default function Button({
   );
 }
 
-/** Square, icon-only button. `label` is required: it is the accessible name. */
+const iconTones = {
+  well: "bg-well text-fg",
+  card: "bg-card text-fg shadow-card",
+  plain: "text-fg-3 hover:text-fg",
+};
+
+/** Round, icon-only button. `label` is required: it is the accessible name. */
 export function IconButton({
   label,
+  tone = "well",
   className = "",
   children,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string;
+  tone?: keyof typeof iconTones;
+}) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-sunken hover:text-ink disabled:opacity-50 ${className}`}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:brightness-110 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${iconTones[tone]} ${className}`}
       {...props}
     >
       {children}

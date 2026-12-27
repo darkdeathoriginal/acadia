@@ -22,19 +22,19 @@ export default function HorizontalScroll({
     (percentage) => {
       setPercentage(percentage);
     },
-    [setPercentage]
+    [setPercentage],
   );
   const callbackedSetPosition = useCallback(
     (position) => {
       setPosition(position);
     },
-    [setPosition]
+    [setPosition],
   );
   useEffect(() => {
     const snapScroll = () => {
       const containerScrollLeft = containerRef.current.scrollLeft;
       const distances = elementsRef.current.map((ref) =>
-        Math.abs(containerScrollLeft - (ref?.offsetLeft || 0))
+        Math.abs(containerScrollLeft - (ref?.offsetLeft || 0)),
       );
       const min = Math.min(...distances);
       if (min < 0.5) {
