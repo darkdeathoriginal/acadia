@@ -22,19 +22,19 @@ export default function HorizontalScroll({
     (percentage) => {
       setPercentage(percentage);
     },
-    [setPercentage]
+    [setPercentage],
   );
   const callbackedSetPosition = useCallback(
     (position) => {
       setPosition(position);
     },
-    [setPosition]
+    [setPosition],
   );
   useEffect(() => {
     const snapScroll = () => {
       const containerScrollLeft = containerRef.current.scrollLeft;
       const distances = elementsRef.current.map((ref) =>
-        Math.abs(containerScrollLeft - (ref?.offsetLeft || 0))
+        Math.abs(containerScrollLeft - (ref?.offsetLeft || 0)),
       );
       const min = Math.min(...distances);
       if (min < 0.5) {
@@ -75,7 +75,8 @@ export default function HorizontalScroll({
   return (
     <div
       ref={containerRef}
-      className="overflow-x-auto w-auto whitespace-nowrap snap-container"
+      // relative: scrollToRef reads offsetLeft, which must be measured from here
+      className="snap-container relative flex min-h-0 w-full grow overflow-x-auto"
     >
       {elements.map((e, i) => (
         <div
@@ -83,7 +84,7 @@ export default function HorizontalScroll({
           ref={(element) => {
             elementsRef.current[i] = element;
           }}
-          className="inline-block w-full whitespace-normal snap-element"
+          className="snap-element w-full shrink-0 overflow-y-auto"
         >
           {e}
         </div>

@@ -1,4 +1,3 @@
-import LoginChecker from "@/components/LoginChecker";
 import Attendance from "@/components/pages/Attendance";
 
 export const metadata = {
@@ -8,5 +7,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <LoginChecker><Attendance /></LoginChecker>;
+  return <Attendance />;
 }

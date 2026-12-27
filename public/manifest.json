@@ -1,6 +1,6 @@
 {
-    "theme_color": "#000",
-    "background_color": "#000",
+    "theme_color": "#0A0F3A",
+    "background_color": "#05022D",
     "display": "standalone",
     "scope": "/",
     "start_url": "/",

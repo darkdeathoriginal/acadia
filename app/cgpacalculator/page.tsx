@@ -1,3 +1,4 @@
+import AppFrame from "@/components/AppFrame";
 import Cgpacalculator from "@/components/pages/cgpacalculator";
 import React from "react";
 
@@ -22,5 +23,9 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <Cgpacalculator />;
+  return (
+    <AppFrame>
+      <Cgpacalculator />
+    </AppFrame>
+  );
 }

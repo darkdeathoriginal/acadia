@@ -19,7 +19,7 @@ Acadia is a comprehensive student management and productivity dashboard built wi
 ## 🛠️ Tech Stack
 
 - **Framework**: [Next.js 15+](https://nextjs.org/) (App Router)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/), with the design system described in [DESIGN.md](DESIGN.md)
 - **State Management & UI**: React Hooks, Lucide Icons
 - **Backend & API**: Next.js API Routes, Prisma ORM
 - **Data Handling**: Axios, Cheerio (for scraping/parsing), Tough Cookie

@@ -1,107 +1,105 @@
 "use client";
-import Header from "@/components/Header";
-import HorizontalScroll from "@/components/HorizontalScroll";
-import CardLoader from "@/components/Loaders/cardLoader";
-import MiddleSection from "@/components/MiddleSection";
-import MarkCard from "@/components/markCard";
 import useFetchWithCache from "@/hooks/useFetchWithCache";
-import { interpolateColor } from "@/utils/helpers";
-import React, { useEffect, useRef, useState } from "react";
-const colors = {
-  theory: "#3B82F6",
-  practical: "#607d8b",
-};
+import useSwipe from "@/hooks/useSwipe";
+import { acronym } from "@/lib/attendance";
+import React, { useMemo, useState } from "react";
+import MarkCard from "../MarkCard";
+import { PageBody } from "../PageHeader";
+import Scene from "../Scene";
+import { LoadError } from "../ui/Notice";
+import Segmented from "../ui/Segmented";
+import CardSkeletons from "../ui/Skeleton";
+
 export default function Mark() {
   const { data, loading, error } = useFetchWithCache("/api/mark", "cache_mk");
-  const [position, setPosition] = useState(0);
-  const [percentage, setPercentage] = useState(0);
-  const sliderRef = useRef(null);
+  const [tab, setTab] = useState(0);
+  const swipe = useSwipe((d) => setTab((t) => Math.max(0, Math.min(1, t + d))));
 
-  useEffect(() => {
-    sliderRef.current.style.transform = `translateX(${percentage}%)`;
-    sliderRef.current.style.background = `linear-gradient(to right, ${
-      colors.theory
-    } 0%, ${colors.theory} ${100 - percentage}%, ${colors.practical} ${
-      50 - percentage
-    }%, ${colors.practical} 100%)`;
-  }, [percentage]);
+  const courses = useMemo(
+    () => data?.filter((e) => (e.type === "Practical") === (tab === 1)),
+    [data, tab],
+  );
+  const graded = useMemo(
+    () =>
+      (courses ?? [])
+        .filter((e) => e.total)
+        .map((e) => {
+          const [obtained, outOf] = e.total.split("/").map(Number);
+          return { title: e.name, obtained, outOf };
+        })
+        .filter((e) => e.outOf > 0),
+    [courses],
+  );
+  const peaks = useMemo(
+    () =>
+      graded.map((e) => {
+        const value = (e.obtained / e.outOf) * 100;
+        return {
+          label: acronym(e.title),
+          caption: String(Math.round(value)),
+          value,
+        };
+      }),
+    [graded],
+  );
+  const obtained = graded.reduce((t, e) => t + e.obtained, 0);
+  const outOf = graded.reduce((t, e) => t + e.outOf, 0);
+
   return (
-    <>
-      <Header title={"📊Mark"} />
-      <div className="flex justify-center">
-        <div
-          onClick={() => {
-            setPosition(0);
-          }}
-          className={`flex flex-col grow justify-center pb-1 font-semibold cursor-pointer`}
-          style={{
-            color: interpolateColor("#3F83F8", "#9CA3AF", percentage / 100),
-          }}
-        >
-          <span className="text-center">Theory</span>
-        </div>
-        <div
-          onClick={() => {
-            setPosition(1);
-          }}
-          className={`flex flex-col grow justify-center pb-1 font-semibold cursor-pointer`}
-          style={{
-            color: interpolateColor("#9CA3AF", "#607d8b", percentage / 100),
-          }}
-        >
-          <span className="text-center">Practical</span>
-        </div>
-      </div>
-      <div className="h-[2px] bg-gray-400 flex flex-col">
-        <span
-          className={` h-full w-1/2 `}
-          ref={sliderRef}
-          style={{
-            background: `linear-gradient(to right, ${colors.theory} 0%, ${colors.theory} 100%, ${colors.practical} 50%, ${colors.practical} 100%)`,
-          }}
-        ></span>
-      </div>
-      {data && data.error && (
-        <div className="m-auto text-red-500">
-          <p>An error occured. Please refresh the page</p>
-          <p>If the problem persists, please contact the developer</p>
-        </div>
-      )}
-      {data && (
-        <HorizontalScroll
-          position={position}
-          setPosition={setPosition}
-          setPercentage={setPercentage}
-          elements={[
-            <MiddleSection key={"theory-mk"}>
-              <div className="flex xl:mx-20 gap-4 flex-col mt-5 md:mx-10 mx-5">
-                {data
-                  ?.filter((e, i) => e.type !== "Practical")
-                  .map((e, i) => {
-                    return <MarkCard data={e} key={i} />;
-                  })}
-              </div>
-            </MiddleSection>,
-            <MiddleSection key={"practical-mk"}>
-              <div className="flex xl:mx-20 gap-4 flex-col mt-5 md:mx-10 mx-5">
-                {data
-                  ?.filter((e, i) => e.type === "Practical")
-                  .map((e, i) => {
-                    return <MarkCard data={e} key={i} />;
-                  })}
-              </div>
-            </MiddleSection>,
-          ]}
+    <div {...swipe}>
+      <header className="relative">
+        <Scene
+          key={tab}
+          height={430}
+          peaks={peaks.length ? peaks : undefined}
+          label={
+            peaks.length
+              ? `Marks by course: ${graded
+                  .map((e) => `${e.title} ${e.obtained} of ${e.outOf}`)
+                  .join(", ")}.`
+              : undefined
+          }
         />
-      )}
-      {!data && loading && (
-        <div className="flex xl:mx-20 gap-4 flex-col mb-20 mt-5 md:mx-10 mx-5">
-          <CardLoader />
-          <CardLoader />
-          <CardLoader />
-          <CardLoader />
+        <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-6xl px-5 pt-7 md:px-10 md:pt-10">
+          <h1 className="font-display text-heading">Marks</h1>
+          {outOf > 0 && (
+            <>
+              <p className="mt-3 font-display text-hero">
+                {Math.round((obtained / outOf) * 100)}
+                <span className="text-[2rem] tracking-normal">%</span>
+              </p>
+              <p className="mt-1 font-medium">
+                {Number(obtained.toFixed(2))} of {outOf} marks so far
+              </p>
+            </>
+          )}
         </div>
-      )}
-    </>
+      </header>
+
+      <PageBody>
+        <Segmented
+          label="Course type"
+          options={["Theory", "Practical"]}
+          value={tab}
+          onChange={setTab}
+          className="mb-5 mt-3 md:max-w-sm"
+        />
+        <div
+          key={tab}
+          className="enter grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4"
+        >
+          {courses?.map((e, i) => (
+            <MarkCard data={e} key={i} />
+          ))}
+          {!data && loading && <CardSkeletons />}
+          {!data && !loading && error && <LoadError what="marks" />}
+          {courses?.length === 0 && (
+            <p className="px-1 text-fg-2">
+              No {tab ? "practical" : "theory"} marks yet.
+            </p>
+          )}
+        </div>
+      </PageBody>
+    </div>
   );
 }

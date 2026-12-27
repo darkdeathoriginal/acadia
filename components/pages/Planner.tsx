@@ -1,274 +1,225 @@
 "use client";
-import Header from "@/components/Header";
 import useFetchWithCache from "@/hooks/useFetchWithCache";
-import { AlertCircle, Loader2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import PageHeader, { PageBody } from "../PageHeader";
+import { IconButton } from "../ui/Button";
+import Card, { Chip, SectionTitle } from "../ui/Card";
+import { LoadError } from "../ui/Notice";
+import CardSkeletons from "../ui/Skeleton";
+
+const PLANNER = "Academic_Planner_2025_26_EVEN";
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS =
+  "January February March April May June July August September October November December".split(
+    " ",
+  );
+
+type Entry = { date: string; day: string; sp: string; dayo: string };
 
 export default function Planner() {
-  const {
-    data: codeData,
-    loading: codeLoading,
-    error: codeError,
-  } = useFetchWithCache("/api/code", "cache_code", 1000 * 60 * 60);
-
-  const formattedCodes = getPageData(codeData);
-
-  // State management fixes
-  const [path, setPath] = useState("Academic_Planner_2025_26_EVEN");
-
-  const [changed, setChanged] = useState(false); // Moved to state instead of global variable
-
-  const { data, loading, error } = useFetchWithCache(
-    `/api/planner?code=${path}`,
-    `cache_pl_${path}`,
-    1000 * 60 * 60
+  const { data, error } = useFetchWithCache(
+    `/api/planner?code=${PLANNER}`,
+    `cache_pl_${PLANNER}`,
+    1000 * 60 * 60,
   );
+  const months = data ? Object.keys(data) : [];
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
 
-  const [month, setMonth] = useState(null); // Changed from false to null for clarity
-  const lastElementRef = useRef(null);
-  const dropdownRef = useRef(null);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const now = new Date();
+  const thisMonth = `${MONTHS[now.getMonth()].slice(0, 3)} '${String(
+    now.getFullYear(),
+  ).slice(-2)}`;
+  const today = String(now.getDate());
 
-  // Fixed async function - made it synchronous since it doesn't need to be async
-  const setCurrentMonth = (data) => {
-    if (!data) return;
-
-    const currentMonth = getCurrentMonth();
-    if (data[currentMonth]) {
-      setMonth(currentMonth);
-      return;
-    }
-
-    // Set to first available month if current month not found
-    const firstMonth = Object.keys(data)[0];
-    if (firstMonth) {
-      setMonth(firstMonth);
-    }
-  };
-
-  // Effects with proper dependencies
   useEffect(() => {
-    setCurrentMonth(data);
+    if (!data) return;
+    const current = Object.keys(data).indexOf(thisMonth);
+    setIndex(Math.max(0, current));
+    setPicked(current >= 0 ? today : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
-  useLayoutEffect(() => {
-    if (lastElementRef.current && !changed) {
-      setChanged(true);
-      lastElementRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [month, changed]);
+  const month = months[index];
+  const entries: Entry[] = (data?.[month] ?? []).filter((e) => e.date);
+  const isToday = (e: Entry) => month === thisMonth && e.date === today;
+  const selected = entries.find((e) => e.date === picked);
+  const events = entries.filter((e) => e.sp.trim());
+  const lead = entries.length ? weekday(entries[0]) : 0;
 
-  // Reset changed state when path changes
-  useEffect(() => {
-    setChanged(false);
-  }, [path]);
-
-  // Helper function with proper error handling
-  const getSelectedCourseName = () => {
-    if (!formattedCodes || formattedCodes.length === 0) return "";
-
-    const selected = formattedCodes.find((course) => course.path === path);
-    return selected ? selected.name : formattedCodes[0]?.name || "";
+  const go = (step: number) => {
+    setIndex(index + step);
+    setPicked(null);
   };
 
-  // Error handling
-  if (error || codeError) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-4 text-white">
-        <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
-        <h2 className="text-xl font-bold mb-2">Error Loading Planner</h2>
-        <p>
-          {error?.message ||
-            codeError?.message ||
-            "Failed to load planner data. Please try again later."}
-        </p>
-      </div>
-    );
-  }
-
-  // No data state
-  if (!data) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-4 text-white">
-        <Loader2 className="w-12 h-12 animate-spin mb-4" />
-        <p>Loading planner data...</p>
-      </div>
-    );
-  }
-
   return (
-    <div>
-      <Header title="Academic Planner" />
-      <div className="flex flex-col mx-4 mb-20 mt-3 text-white">
-        {/* Course Selection Dropdown */}
-        {/* {formattedCodes && formattedCodes.length > 1 && (
-          <div className="mb-6 relative" ref={dropdownRef}>
-            <h2 className="text-lg font-medium mb-3 flex items-center">
-              <Calendar className="mr-2 h-5 w-5" />
-              Academic Year
-            </h2>
+    <>
+      <PageHeader title="Planner" subtitle="Even semester, 2025–26" />
+      <PageBody className="-mt-16">
+        {!data &&
+          (error ? <LoadError what="planner" /> : <CardSkeletons count={3} />)}
 
-            <button
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="w-full flex items-center justify-between bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition-all"
-            >
-              <span className="font-medium truncate">
-                {getSelectedCourseName()}
-              </span>
-              <ChevronDown
-                className={`h-5 w-5 transition-transform ${
-                  isDropdownOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
+        {month && (
+          <div className="grid grid-cols-1 items-start gap-x-6 lg:grid-cols-[1.25fr_1fr]">
+            <Card className="p-4 md:p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <IconButton
+                  label="Previous month"
+                  disabled={index === 0}
+                  onClick={() => go(-1)}
+                >
+                  <ChevronLeft size={20} />
+                </IconButton>
+                <h2 aria-live="polite" className="font-display text-heading">
+                  {fullName(month)}
+                </h2>
+                <IconButton
+                  label="Next month"
+                  disabled={index === months.length - 1}
+                  onClick={() => go(1)}
+                >
+                  <ChevronRight size={20} />
+                </IconButton>
+              </div>
 
-            {isDropdownOpen && (
-              <div className="absolute z-10 mt-1 w-full bg-gray-800 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                {formattedCodes.map((course, i) => (
-                  <button
-                    key={`course-${i}`}
-                    onClick={() => {
-                      setPath(course.path);
-                      setChanged(false);
-                      setIsDropdownOpen(false);
-                    }}
-                    className={`w-full text-left p-3 hover:bg-gray-700 transition-colors ${
-                      i !== formattedCodes.length - 1
-                        ? "border-b border-gray-700"
-                        : ""
-                    } ${path === course.path ? "bg-indigo-600" : ""}`}
-                  >
-                    <p className="font-medium">{course.name}</p>
-                  </button>
+              <div
+                aria-hidden
+                className="mb-1 grid grid-cols-7 text-center text-small text-fg-3"
+              >
+                {WEEK.map((d) => (
+                  <span key={d}>{d}</span>
                 ))}
               </div>
-            )}
-          </div>
-        )} */}
-
-        {/* Month Selection Tabs */}
-        {data && Object.keys(data).length > 0 && (
-          <div className="flex justify-between rounded-t-md bg-slate-500">
-            {Object.keys(data).map((monthKey, i) => (
-              <div
-                key={`month-${i}`}
-                className={`flex flex-grow p-1 justify-center rounded-t-md cursor-pointer transition-colors ${
-                  month === monthKey
-                    ? "bg-red-500"
-                    : "bg-slate-500 hover:bg-slate-400"
-                }`}
-                onClick={() => setMonth(monthKey)}
-              >
-                <span className="p-1">{monthKey}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Planner Table */}
-        {month && data[month] && (
-          <div className="flex flex-col gap-1 mt-5">
-            <table className="text-center bg-gray-600">
-              <thead>
-                <tr className="bg-gray-800 rounded-md">
-                  <th className="p-1 border-b-[1px] rounded-tl-[10px] w-1">
-                    Date
-                  </th>
-                  <th className="p-1 border-l-[1px] border-b-[1px] w-1">Day</th>
-                  <th className="p-1 border-b-[1px] border-l-[1px]">Details</th>
-                  <th className="p-1 border-b-[1px] border-l-[1px] rounded-tr-[10px] w-1">
-                    Dayorder
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data[month]?.map((entry, i) => {
-                  if (!entry.date) return null;
-
-                  const isCurrentDate =
-                    i + 1 === getCurrentDate() && month === getCurrentMonth();
-                  const isLastRow = data[month].length === i + 1;
-
+              <ol className="grid grid-cols-7 gap-1">
+                {entries.map((e, i) => {
+                  const order = Number(e.dayo);
+                  const current = isToday(e);
                   return (
-                    <tr
-                      key={`entry-${i}`}
-                      ref={isCurrentDate ? lastElementRef : null}
-                      className={isCurrentDate ? "bg-red-500" : ""}
+                    <li
+                      key={e.date}
+                      style={
+                        i === 0 ? { gridColumnStart: lead + 1 } : undefined
+                      }
                     >
-                      <td
-                        className={`p-1 ${!isLastRow ? "border-b-[1px]" : ""}`}
-                      >
-                        {entry.date}
-                      </td>
-                      <td
-                        className={`p-1 border-l-[1px] ${
-                          !isLastRow ? "border-b-[1px]" : ""
+                      <button
+                        type="button"
+                        aria-pressed={picked === e.date}
+                        aria-current={current ? "date" : undefined}
+                        aria-label={describe(e, month)}
+                        onClick={() => setPicked(e.date)}
+                        className={`relative flex h-14 w-full flex-col items-center justify-center rounded-control font-display transition active:scale-95 md:h-16 ${
+                          current
+                            ? "bg-accent text-on-accent"
+                            : order
+                              ? "bg-well/70 text-fg"
+                              : "text-fg-3"
+                        } ${
+                          picked === e.date && !current
+                            ? "shadow-[inset_0_0_0_2px_rgb(var(--accent))]"
+                            : ""
                         }`}
                       >
-                        {entry.day}
-                      </td>
-                      <td
-                        className={`p-1 border-l-[1px] ${
-                          !isLastRow ? "border-b-[1px]" : ""
-                        }`}
-                        style={{
-                          wordBreak:
-                            month === Object.keys(data)[0]
-                              ? "break-all"
-                              : "normal",
-                        }}
-                      >
-                        {entry.sp}
-                      </td>
-                      <td
-                        className={`p-1 border-l-[1px] ${
-                          !isLastRow ? "border-b-[1px]" : ""
-                        }`}
-                      >
-                        {entry.dayo}
-                      </td>
-                    </tr>
+                        <span className="text-[1.0625rem] font-bold leading-5">
+                          {e.date}
+                        </span>
+                        <span
+                          className={`text-[0.6875rem] font-semibold leading-4 ${
+                            current ? "" : "text-fg-3"
+                          }`}
+                        >
+                          {order ? `D${order}` : "\u00a0"}
+                        </span>
+                        {e.sp.trim() && (
+                          <span
+                            className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
+                              current ? "bg-on-accent" : "bg-sun"
+                            }`}
+                          />
+                        )}
+                      </button>
+                    </li>
                   );
                 })}
-              </tbody>
-            </table>
+              </ol>
+              <p className="mt-4 text-small text-fg-3">
+                D1 to D5 are day orders. A dot marks an event or holiday, and
+                days without a box have no classes.
+              </p>
+            </Card>
+
+            <div>
+              {selected && (
+                <Card className="mt-3 p-5 lg:mt-0">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-display text-heading">
+                      {isToday(selected)
+                        ? "Today"
+                        : `${selected.day} ${selected.date}`}
+                    </h2>
+                    <Chip tone={Number(selected.dayo) ? "accent" : "quiet"}>
+                      {Number(selected.dayo)
+                        ? `Day order ${selected.dayo}`
+                        : "No classes"}
+                    </Chip>
+                  </div>
+                  <p className="mt-2 text-fg-2 [overflow-wrap:anywhere]">
+                    {selected.sp.trim() || "Nothing on the academic calendar."}
+                  </p>
+                </Card>
+              )}
+              {events.length > 0 && (
+                <>
+                  <SectionTitle>
+                    In {fullName(month).split(" ")[0]}
+                  </SectionTitle>
+                  <Card>
+                    <ul className="divide-y divide-line/60 px-5">
+                      {events.map((e) => (
+                        <li
+                          key={e.date}
+                          className="flex items-center gap-4 py-3.5"
+                        >
+                          <span className="w-10 shrink-0 text-center font-display">
+                            <span className="block text-heading">{e.date}</span>
+                            <span className="block text-tiny text-fg-3">
+                              {e.day}
+                            </span>
+                          </span>
+                          <span className="min-w-0 [overflow-wrap:anywhere]">
+                            {e.sp.trim()}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </>
+              )}
+            </div>
           </div>
         )}
-      </div>
-    </div>
+      </PageBody>
+    </>
   );
 }
 
-function getCurrentMonth() {
-  const now = new Date();
-  const monthNames = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  const month = monthNames[now.getMonth()];
-  const year = now.getFullYear().toString().substr(-2); // Get the last two digits of the year
-  return `${month} '${year}`;
-}
-function getCurrentDate() {
-  const now = new Date();
-  return now.getDate();
+function weekday(entry: Entry) {
+  return Math.max(0, WEEK.indexOf(entry.day.trim().slice(0, 3)));
 }
 
-function getPageData(data) {
-  return data?.APPPAGES?.["Academic_Reports"]?.COMPONENTS?.map((e) => {
-    return {
-      name: e?.COMPLINKNAME.split("Academic_Planner_")[1].replace(/_/g, " "),
-      path: e?.COMPLINKNAME,
-    };
-  });
+/** "Jan '26" -> "January 2026" */
+function fullName(month: string) {
+  const [short, year] = month.split(" '");
+  const name = MONTHS.find((m) => m.startsWith(short));
+  return name && year ? `${name} 20${year}` : month;
+}
+
+function describe(e: Entry, month: string) {
+  return [
+    `${e.day} ${e.date} ${fullName(month).split(" ")[0]}`,
+    Number(e.dayo) ? `day order ${e.dayo}` : "no classes",
+    e.sp.trim(),
+  ]
+    .filter(Boolean)
+    .join(", ");
 }

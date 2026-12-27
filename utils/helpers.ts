@@ -1,50 +1,4 @@
 /**
- * Interpolates between two colors based on a given percentage.
- * @param {String} color1 - The first color in hexadecimal format.
- * @param {String} color2 - The second color in hexadecimal format.
- * @param {Number} percentage - The percentage of interpolation between the two colors.
- * @returns {String} The interpolated color in hexadecimal format.
- */
-export function interpolateColor(color1, color2, percentage) {
-  /**
-   * Converts a hexadecimal color code to RGB format.
-   * @param {String} hex - The hexadecimal color code.
-   * @returns {Array} An array containing the RGB values [r, g, b].
-   */
-  function hexToRgb(hex) {
-    const bigint = parseInt(hex.slice(1), 16);
-    const r = (bigint >> 16) & 255;
-    const g = (bigint >> 8) & 255;
-    const b = bigint & 255;
-    return [r, g, b];
-  }
-
-  /**
-   * Converts RGB values to a hexadecimal color code.
-   * @param {Number} r - The red value (0-255).
-   * @param {Number} g - The green value (0-255).
-   * @param {Number} b - The blue value (0-255).
-   * @returns {String} The hexadecimal color code.
-   */
-  function rgbToHex(r, g, b) {
-    return (
-      "#" +
-      ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()
-    );
-  }
-
-  percentage = Math.max(0, Math.min(1, percentage));
-
-  const [r1, g1, b1] = hexToRgb(color1);
-  const [r2, g2, b2] = hexToRgb(color2);
-
-  const r = Math.round(r1 + (r2 - r1) * percentage);
-  const g = Math.round(g1 + (g2 - g1) * percentage);
-  const b = Math.round(b1 + (b2 - b1) * percentage);
-
-  return rgbToHex(r, g, b);
-}
-/**
  * Fetches data from a URL with caching functionality.
  * If cached data exists and is not expired, it returns the cached data.
  * Otherwise, it fetches new data, caches it, and returns it.
@@ -131,7 +85,7 @@ export function delCookie(redirection = true) {
 
   sessionStorage.clear();
 
-  const nextPath = redirection ? window.location.pathname : "/attendance";
+  const nextPath = redirection ? window.location.pathname : "/today";
   window.location.href = "/login?redirect=" + nextPath;
 }
 

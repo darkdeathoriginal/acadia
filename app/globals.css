@@ -2,125 +2,201 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. DESIGN.md explains when to use each one.
+ * Channels are space separated so Tailwind can apply opacity (bg-accent/15).
+ * Dark is the base; app/layout.tsx sets data-theme before first paint.
+ */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-::-webkit-scrollbar{
-  display: none;
+  color-scheme: dark;
+  --bg: 7 10 38; /* #070A26 */
+  --card: 18 24 66; /* #121842 */
+  --well: 29 37 89; /* #1D2559 */
+  --line: 43 53 115; /* #2B3573 */
+  --fg: 244 248 255; /* #F4F8FF */
+  --fg-2: 185 197 234; /* #B9C5EA */
+  --fg-3: 146 158 207; /* #929ECF */
+  --accent: 98 198 255; /* #62C6FF */
+  --on-accent: 4 17 46; /* #04112E */
+  --sun: 255 203 94; /* #FFCB5E */
+  --glow: 255 147 126; /* #FF937E */
+  --mint: 98 227 187; /* #62E3BB */
+  --heather: 187 163 255; /* #BBA3FF */
+  --rose: 255 157 198; /* #FF9DC6 */
+  --teal: 92 220 235; /* #5CDCEB */
+
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 12px 28px -16px rgb(0 0 0 / 0.6);
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 40px -12px rgb(0 0 0 / 0.75);
+
+  /* Course colours behind text, in the timetable */
+  --accent-tint: #143a78;
+  --mint-tint: #0e4a4c;
+  --heather-tint: #342a75;
+  --sun-tint: #553f17;
+  --rose-tint: #552353;
+  --teal-tint: #0d4668;
+
+  /* The mountain scene (components/Scene.tsx) */
+  --sky-top: #0a0f3a;
+  --sky-mid: #22348c;
+  --sky-low: #5b8be0;
+  --orb: #dff3ff;
+  --star: #ffffff;
+  --range-far: #3d62bd;
+  --range-mid: #2a4699;
+  --face-lit: #58b4f2;
+  --face-lit-low: #2456b4;
+  --face-shade: #1d439c;
+  --face-shade-low: #14246b;
+  --snow-lit: #f7fcff;
+  --snow-shade: #a9cdf5;
+  --low-lit: #ff9d86;
+  --low-lit-base: #8d3f79;
+  --low-shade: #a8447a;
+  --low-shade-base: #3c2468;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: 234 242 251; /* #EAF2FB */
+  --card: 255 255 255; /* #FFFFFF */
+  --well: 225 235 247; /* #E1EBF7 */
+  --line: 207 221 237; /* #CFDDED */
+  --fg: 11 17 56; /* #0B1138 */
+  --fg-2: 66 76 121; /* #424C79 */
+  --fg-3: 91 101 142; /* #5B658E */
+  --accent: 11 95 211; /* #0B5FD3 */
+  --on-accent: 255 255 255; /* #FFFFFF */
+  --sun: 134 83 0; /* #865300 */
+  --glow: 185 45 23; /* #B92D17 */
+  --mint: 11 114 87; /* #0B7257 */
+  --heather: 106 66 209; /* #6A42D1 */
+  --rose: 179 38 110; /* #B3266E */
+  --teal: 10 108 125; /* #0A6C7D */
+
+  --shadow-card: 0 1px 2px rgb(23 49 107 / 0.06), 0 14px 30px -18px rgb(23 49 107 / 0.35);
+  --shadow-float: 0 2px 4px rgb(23 49 107 / 0.08), 0 20px 40px -14px rgb(23 49 107 / 0.4);
+
+  --accent-tint: #cfe4ff;
+  --mint-tint: #c8f1e1;
+  --heather-tint: #e4daff;
+  --sun-tint: #ffe9af;
+  --rose-tint: #ffd9ea;
+  --teal-tint: #c9f0f6;
+
+  --sky-top: #a9d5fb;
+  --sky-mid: #cde8fd;
+  --sky-low: #fdf1e2;
+  --orb: #fff6d8;
+  --star: transparent;
+  --range-far: #b4d2f1;
+  --range-mid: #8db8e8;
+  --face-lit: #5fb0ee;
+  --face-lit-low: #6fa5e3;
+  --face-shade: #2766c4;
+  --face-shade-low: #3f6fc4;
+  --snow-lit: #ffffff;
+  --snow-shade: #c6def6;
+  --low-lit: #ff9b80;
+  --low-lit-base: #d98ba6;
+  --low-shade: #cf4f58;
+  --low-shade-base: #9d5f9c;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg font-sans text-body text-fg antialiased;
+  }
+  ::selection {
+    @apply bg-accent text-on-accent;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
   }
 }
-.snap-container{
+
+/* Swipeable pager in the timetable download sheet */
+.snap-container {
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
-.snap-element{
+.snap-container::-webkit-scrollbar {
+  display: none;
+}
+.snap-element {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: black;
+/* Motion: peaks rise, cards follow. One sequence per page load. */
+.rise {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 }
-.ccol {
-  background-color: rgb(69, 69, 69);
+.enter > * {
+  animation: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-.circle-bg {
-  fill: none;
-  stroke: #0000004e;
+.enter > :nth-child(2) {
+  animation-delay: 0.05s;
 }
-.circle-pg {
-  fill: none;
-  stroke: #ffffff;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.enter > :nth-child(3) {
+  animation-delay: 0.1s;
 }
-.circle-text {
-  font-size: 70%;
-  font-weight: bold;
-  color: white !important;
+.enter > :nth-child(4) {
+  animation-delay: 0.15s;
 }
-table {
-  border: 1px solid #ddd;
-  border-collapse: separate;
-  border-radius: 10px;
-  border-spacing: 0 0;
+.enter > :nth-child(n + 5) {
+  animation-delay: 0.2s;
 }
-
-.menu-icon {
-  width: 20px;
-  height: 14px;
-  cursor: pointer;
-  position: relative;
-  margin-right: 20px;
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
 }
-.menu-icon span {
-  background-color: rgb(255, 255, 255);
-  height: 2px;
-  position: absolute;
-  width: 100%;
-  left: 0;
-  transition: all 0.3s ease;
-}
-.menu-icon span:first-child {
-  top: 0;
-}
-.menu-icon span:nth-child(2) {
-  top: 6px;
-}
-.menu-icon span:last-child {
-  top: 12px;
-}
-.clicked span:nth-child(2) {
-  opacity: 0;
-}
-.clicked span:first-child,
-.clicked span:last-child {
-  top: 6px;
-  background-color: red;
-}
-.clicked span:first-child {
-  transform: rotate(45deg);
-}
-.clicked span:last-child {
-  transform: rotate(-45deg);
-}
-.menu-list {
-  visibility: hidden;
-  background-color: black;  
-}
-.show {
-  visibility: visible;
-  transition: all 3s ease;
-}
-.reveal{
-  transform: translateX(10rem);
-  animation: reveal 0.3s ease forwards;
-}
-@keyframes reveal {
-  100% {
-    transform: translateX(0);
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
-.growAn {
-  width: 100;
-  transform-origin: center;
-  transform: scaleX(0);
-  animation: growAnimation 0.3s ease forwards;
+/* Bottom sheet on phones, centred dialog from md (components/ui/Sheet.tsx) */
+.sheet {
+  margin: auto auto 0;
+}
+.sheet[open] {
+  animation: sheet 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+html:has(.sheet[open]) {
+  overflow: hidden;
+}
+.sheet::backdrop {
+  background: rgb(3 5 24 / 0.6);
+  backdrop-filter: blur(3px);
+}
+@keyframes sheet {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+@media (min-width: 768px) {
+  .sheet {
+    margin: auto;
+  }
 }
 
-@keyframes growAnimation {
-  100% {
-    width: 100%;
-    transform: scaleX(1);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
