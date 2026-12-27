@@ -1,59 +1,22 @@
 "use client";
 
-import { delCookie, fetchWithCache, interpolateColor } from "@/utils/helpers";
+import { delCookie, fetchWithCache } from "@/utils/helpers";
 import cookie from "js-cookie";
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Header from "./Header";
 import HorizontalScroll from "./HorizontalScroll";
-import TableCardLoader from "./Loaders/tablecardLoader";
 import Spinner from "./spinner";
-import Tablecard from "./Tablecard";
+import { screenClass } from "./SwipePage";
+import Tablecard, { toMinutes } from "./Tablecard";
+import { TableSkeleton } from "./ui/Skeleton";
+import Tabs from "./ui/Tabs";
 
 const DownloadTimetable = dynamic(() => import("./DownloadTimetable"));
 
 const TOTAL_DAYS = 5;
-const BUTTON_STEP = 25;
-const LOADER_COUNT = 5;
+const MIN_BREAK_MINUTES = 15;
 const INITIAL_LOADING_TEXT = "Updating day order..";
-
-const TimetableButtons = ({ percentage, setPosition }) => {
-  return (
-    <div className="flex gap-1">
-      {Array.from({ length: TOTAL_DAYS }).map((_, i) => {
-        const buttonStart = i * BUTTON_STEP;
-        const clampedButtonPercentage = Math.min(
-          1,
-          Math.abs(buttonStart - percentage) / BUTTON_STEP
-        );
-
-        return (
-          <button
-            key={`button-${i}`}
-            className="px-3 py-1 rounded-md"
-            onClick={() => setPosition(i)}
-            style={{
-              background: interpolateColor(
-                "#ef4444",
-                "#64748b",
-                clampedButtonPercentage
-              ),
-            }}
-          >
-            {i + 1}
-          </button>
-        );
-      })}
-    </div>
-  );
-};
-
-const LoadingState = () => (
-  <div className="flex flex-col gap-5 text-lg">
-    {Array.from({ length: LOADER_COUNT }).map((_, index) => (
-      <TableCardLoader key={`loader-${index}`} />
-    ))}
-  </div>
-);
 
 export default function Timetable({ tm = false, section }) {
   const [dayOrder, setDayOrder] = useState("1");
@@ -158,63 +121,107 @@ export default function Timetable({ tm = false, section }) {
     clearOldDayOrder();
   }, [tm, initializeCookies, fetchDayOrder, fetchTimetableData]);
 
+  const today = Number(dayOrder);
+
   const timetableContent = useMemo(() => {
     if (!data) return null;
-    const formattedData = formatData(data);
-    return Object.keys(formattedData).map((elem, index) => (
-      <div className="h-[80vh] overflow-auto" key={`tableid-${index}`}>
-        <div className="flex flex-col gap-5 text-lg mx-5 lg:mx-10 lg:mb-28 mb-20">
-          {Object.keys(formattedData[elem])?.map((timeSlot, i) => {
-            const { title, type, room } = formattedData[elem][timeSlot];
-            return (
+    return Object.values(formatData(data)).map((day, index) => {
+      const slots = Object.entries(day);
+      if (slots.length === 0) {
+        return (
+          <p key={index} className="p-5 text-ink-2 md:px-10">
+            No classes on day order {index + 1}.
+          </p>
+        );
+      }
+      return (
+        <ol key={index}>
+          {slots.map(([time, { title, type, room }], i) => (
+            <React.Fragment key={time}>
+              {i > 0 && <Break from={slots[i - 1][0]} to={time} />}
               <Tablecard
-                key={`${index}-${i}`}
-                time={timeSlot}
-                name={`${title} (${type}) ${room}`}
-                isDay={Number(dayOrder) === index + 1}
+                time={time}
+                title={title}
+                type={type}
+                room={room}
+                isDay={!loading && today === index + 1}
               />
-            );
-          })}
-        </div>
-      </div>
-    ));
-  }, [data, dayOrder]);
+            </React.Fragment>
+          ))}
+        </ol>
+      );
+    });
+  }, [data, today, loading]);
+
+  const dayTabs = Array.from({ length: TOTAL_DAYS }).map((_, i) => ({
+    name: `Day order ${i + 1}`,
+    label:
+      !tm && !loading && today === i + 1 ? (
+        <span className="rounded-control bg-marker px-3 py-1 text-on-marker">
+          {i + 1}
+        </span>
+      ) : (
+        i + 1
+      ),
+  }));
 
   return (
-    <div className="h-[90vh] overflow-hidden">
-      <div className="flex gap-3 flex-col px-5 lg:px-10 mb-5">
-        {loading && !tm ? (
-          <Spinner text={loading} />
-        ) : tm ? (
-          "Day Order not available"
-        ) : (
-          `Day Order - ${dayOrder}`
-        )}
-
-        <div className="flex justify-between">
-          <TimetableButtons percentage={percentage} setPosition={setPosition} />
-          {<DownloadTimetable timetable={data} section={section} />}
-        </div>
+    <div className={screenClass}>
+      <Header title="Timetable" />
+      <div className="flex shrink-0 items-center justify-between pl-5 pr-2 md:px-10">
+        <p className="text-ink-2">
+          {tm ? (
+            "Day order not available"
+          ) : loading === INITIAL_LOADING_TEXT ? (
+            <Spinner text={loading} />
+          ) : loading ? (
+            loading
+          ) : today ? (
+            `Today is day order ${today}`
+          ) : (
+            `${dayOrder} today`
+          )}
+        </p>
+        <DownloadTimetable timetable={data} section={section} />
       </div>
-
-      {data && (
+      <Tabs
+        label="Day order"
+        tabs={dayTabs}
+        position={position}
+        percentage={data ? percentage : undefined}
+        onChange={setPosition}
+        className="md:max-w-md"
+      />
+      {data ? (
         <HorizontalScroll
           position={position}
           setPosition={setPosition}
           setPercentage={setPercentage}
           elements={timetableContent}
         />
+      ) : (
+        isLoading && <TableSkeleton />
       )}
-
-      <div className="flex flex-col gap-5 text-lg mx-5 lg:mx-10">
-        {!data && isLoading && <LoadingState />}
-      </div>
     </div>
   );
 }
 
-function formatData(data) {
-  if (!data) return data;
+function Break({ from, to }) {
+  const gap = toMinutes(to.split(" - ")[0]) - toMinutes(from.split(" - ")[1]);
+  if (gap < MIN_BREAK_MINUTES) return null;
+  const hours = Math.floor(gap / 60);
+  const minutes = gap % 60;
+  return (
+    <li className="border-b border-rule bg-sunken/50 px-5 py-2 pl-[6.25rem] text-small text-ink-3 md:pl-[7.5rem]">
+      {[hours && `${hours} h`, minutes && `${minutes} min`]
+        .filter(Boolean)
+        .join(" ")}{" "}
+      free
+    </li>
+  );
+}
+
+function formatData(data): Record<string, Record<string, any>> {
   const formattedData = {};
   for (const key in data) {
     const formattedDay = {};

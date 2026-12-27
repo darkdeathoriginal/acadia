@@ -2,125 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. DESIGN.md explains when to use each one.
+ * Channels are space separated so Tailwind can apply opacity (bg-ink/50).
+ * Dark is the base; app/layout.tsx sets data-theme before first paint.
+ */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-::-webkit-scrollbar{
-  display: none;
+  color-scheme: dark;
+  --paper: 7 10 36; /* #070A24 */
+  --raised: 16 21 58; /* #10153A */
+  --sunken: 26 33 80; /* #1A2150 */
+  --rule: 38 46 99; /* #262E63 */
+  --edge: 100 112 174; /* #6470AE */
+  --ink: 236 243 252; /* #ECF3FC */
+  --ink-2: 180 191 224; /* #B4BFE0 */
+  --ink-3: 143 154 198; /* #8F9AC6 */
+  --pen: 112 203 255; /* #70CBFF */
+  --on-pen: 4 16 46; /* #04102E */
+  --marker: 255 217 74; /* #FFD94A */
+  --on-marker: 27 20 0; /* #1B1400 */
+  --redpen: 255 140 136; /* #FF8C88 */
+  --redpen-wash: 58 20 48; /* #3A1430 */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: 242 247 250; /* #F2F7FA */
+  --raised: 255 255 255; /* #FFFFFF */
+  --sunken: 223 233 239; /* #DFE9EF */
+  --rule: 198 214 224; /* #C6D6E0 */
+  --edge: 111 135 160; /* #6F87A0 */
+  --ink: 10 15 60; /* #0A0F3C */
+  --ink-2: 63 72 115; /* #3F4873 */
+  --ink-3: 88 98 138; /* #58628A */
+  --pen: 21 70 196; /* #1546C4 */
+  --on-pen: 255 255 255; /* #FFFFFF */
+  --marker: 255 223 92; /* #FFDF5C */
+  --on-marker: 10 15 60; /* #0A0F3C */
+  --redpen: 190 30 45; /* #BE1E2D */
+  --redpen-wash: 251 225 226; /* #FBE1E2 */
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-body text-ink antialiased;
+  }
+  ::selection {
+    @apply bg-marker text-on-marker;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-pen ring-offset-2 ring-offset-paper;
   }
 }
-.snap-container{
+
+/* Swipeable pager (components/HorizontalScroll.tsx) */
+.snap-container {
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
-.snap-element{
+.snap-container::-webkit-scrollbar {
+  display: none;
+}
+.snap-element {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: black;
-}
-.ccol {
-  background-color: rgb(69, 69, 69);
-}
-.circle-bg {
-  fill: none;
-  stroke: #0000004e;
-}
-.circle-pg {
-  fill: none;
-  stroke: #ffffff;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.circle-text {
-  font-size: 70%;
-  font-weight: bold;
-  color: white !important;
-}
-table {
-  border: 1px solid #ddd;
-  border-collapse: separate;
-  border-radius: 10px;
-  border-spacing: 0 0;
-}
-
-.menu-icon {
-  width: 20px;
-  height: 14px;
-  cursor: pointer;
-  position: relative;
-  margin-right: 20px;
-}
-.menu-icon span {
-  background-color: rgb(255, 255, 255);
-  height: 2px;
-  position: absolute;
-  width: 100%;
-  left: 0;
-  transition: all 0.3s ease;
-}
-.menu-icon span:first-child {
-  top: 0;
-}
-.menu-icon span:nth-child(2) {
-  top: 6px;
-}
-.menu-icon span:last-child {
-  top: 12px;
-}
-.clicked span:nth-child(2) {
-  opacity: 0;
-}
-.clicked span:first-child,
-.clicked span:last-child {
-  top: 6px;
-  background-color: red;
-}
-.clicked span:first-child {
-  transform: rotate(45deg);
-}
-.clicked span:last-child {
-  transform: rotate(-45deg);
-}
-.menu-list {
-  visibility: hidden;
-  background-color: black;  
-}
-.show {
-  visibility: visible;
-  transition: all 3s ease;
-}
-.reveal{
-  transform: translateX(10rem);
-  animation: reveal 0.3s ease forwards;
-}
-@keyframes reveal {
-  100% {
-    transform: translateX(0);
-  }
-}
-
-.growAn {
-  width: 100;
-  transform-origin: center;
-  transform: scaleX(0);
-  animation: growAnimation 0.3s ease forwards;
-}
-
-@keyframes growAnimation {
-  100% {
-    width: 100%;
-    transform: scaleX(1);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

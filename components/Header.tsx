@@ -1,88 +1,64 @@
 "use client";
 
+import { moreNav } from "@/lib/nav";
 import Cookies from "js-cookie";
-import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { NavLinks } from "./AppFrame";
+import { IconButton } from "./ui/Button";
 
 export default function Header({ title }) {
-  const [clicked, setClicked] = useState(false);
+  const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (Cookies.get("token")) {
       setShow(true);
     }
   }, []);
-  const pages = [
-    {
-      title: "Planner",
-      link: "/planner",
-    },
-    {
-      title: "CGPA Calculator",
-      link: "/cgpacalculator",
-    },
-    {
-      title: "Auto Feedback",
-      link: "/feedback",
-    },
-    {
-      title: "Reset Password",
-      link: "/forgot-password",
-    },
-    {
-      title: "Github",
-      link: "https://github.com/darkdeathoriginal/acadia",
-    },
-    {
-      title: "Chat",
-      link: "https://t.me/+8-SMvXgFfO8xNTQ9",
-    },
-  ];
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <div className="text-white py-3 rounded-md text-lg flex justify-between w-full items-center">
-      <div className="px-4">
-        <h1
-          onDoubleClick={() => {
-            window.location.href = "/feedback";
-          }}
-        >
-          {title}
-        </h1>
-      </div>
-      {show && (
-        <div
-          className={clicked ? "menu-icon clicked z-30 relative" : "menu-icon"}
-          onClick={() => setClicked(!clicked)}
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-      )}
-      <div
-        className={`fixed inset-y-0 right-0 z-20 mt-10 w-[200px] bg-black transform transition-transform duration-300 ease-in-out ${
-          clicked ? "translate-x-0" : "translate-x-full"
-        }`}
+    <header className="flex h-16 shrink-0 items-center justify-between pl-5 pr-2 md:h-20 md:px-10">
+      <h1
+        className="font-condensed text-title"
+        onDoubleClick={() => {
+          window.location.href = "/feedback";
+        }}
       >
-        <div className="h-full p-4">
-          <ul className="flex flex-col gap-4 pt-4">
-            {pages.map((page, index) => (
-              <li key={index}>
-                <Link href={page.link} prefetch={false}>
-                  {page.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        {title}
+      </h1>
+      {show && (
+        // From md up the rail in AppFrame already lists these links.
+        <div className="md:hidden">
+          <IconButton
+            label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            className="relative z-40"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </IconButton>
+          <div
+            className={`fixed inset-0 z-20 bg-black/60 transition-opacity duration-200 ${
+              open ? "opacity-100" : "pointer-events-none opacity-0"
+            }`}
+            onClick={() => setOpen(false)}
+          />
+          <nav
+            aria-label="More"
+            className={`fixed inset-y-0 right-0 z-30 w-64 border-l border-rule bg-raised px-3 pt-20 transition-[transform,visibility] duration-200 ease-out ${
+              open ? "visible translate-x-0" : "invisible translate-x-full"
+            }`}
+          >
+            <NavLinks items={moreNav} />
+          </nav>
         </div>
-      </div>
-      {clicked && (
-        <div
-          className="fixed inset-0 z-10 "
-          onClick={() => setClicked(false)}
-        />
       )}
-    </div>
+    </header>
   );
 }

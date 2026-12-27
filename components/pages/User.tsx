@@ -1,9 +1,12 @@
 "use client";
 import Header from "@/components/Header";
-import UserLoader from "@/components/Loaders/userLoader";
 import useFetchWithCache from "@/hooks/useFetchWithCache";
 import { delCookie } from "@/utils/helpers";
 import React from "react";
+import ThemeSelect from "../ThemeSelect";
+import Button from "../ui/Button";
+import { LoadError } from "../ui/Notice";
+import { TableSkeleton } from "../ui/Skeleton";
 
 export default function User() {
   const { data, loading, error } = useFetchWithCache(
@@ -12,36 +15,43 @@ export default function User() {
     1000 * 60 * 60
   );
 
+  const details = data && [
+    ["Name", data.name],
+    ["Register number", data.roll],
+    ["Programme", data.program],
+    ["Department", data.department],
+    ["Semester", data.semester],
+    ["Section", data.section],
+  ];
+
   return (
     <>
-      <Header title={"User"} />
-      {data && (
-        <div className="flex flex-col justify-center items-center text-white">
-          <div className="flex flex-col  mt-20 gap-3 p-4 border rounded-md xl:w-1/2 w-10/12">
-            <div className="bg-slate-600 rounded-md p-1">
-              <h2 className="w-auto">{data.name}</h2>
-            </div>
-            <div className="bg-slate-600 rounded-md p-1">
-              <h2>{data.roll}</h2>
-            </div>
-            <div className="bg-slate-600 rounded-md p-1">
-              <h1>{data.program + " " + data.department}</h1>
-            </div>
-          </div>
-          <div className="mx-5 my-5">
-            <div className="flex p-44 justify-center px-10 py-2 border rounded-lg">
-              <button
-                className="bg-red-600 px-6 py-1 rounded-md"
-                onClick={() => delCookie()}
+      <Header title="User" />
+      {details ? (
+        <dl className="border-t border-rule">
+          {details
+            .filter(([, value]) => value)
+            .map(([label, value]) => (
+              <div
+                key={label}
+                className="border-b border-rule px-5 py-3 md:grid md:grid-cols-[12rem_1fr] md:px-10"
               >
-                {" "}
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
+                <dt className="text-small text-ink-3 md:text-body">{label}</dt>
+                <dd className="font-medium">{value}</dd>
+              </div>
+            ))}
+        </dl>
+      ) : loading ? (
+        <TableSkeleton rows={5} />
+      ) : (
+        error && <LoadError what="details" />
       )}
-      {!data && loading && <UserLoader />}
+      <div className="flex max-w-sm flex-col gap-6 px-5 py-8 md:px-10">
+        <ThemeSelect />
+        <Button variant="secondary" onClick={() => delCookie()}>
+          Log out
+        </Button>
+      </div>
     </>
   );
 }

@@ -5,17 +5,17 @@ import React, { useEffect, useRef, useState } from "react";
 import HorizontalScroll from "./HorizontalScroll";
 import CustomModal from "./Modal";
 import Spinner from "./spinner";
+import Button, { IconButton } from "./ui/Button";
 
 export default function DownloadTimetable({ timetable, section = "" }) {
-  const icon = <Download className="" />;
+  const icon = <Download size={22} />;
   const [temp, setTemp] = useState(icon);
   const [user, setUser] = useState({ section });
   const [showModal, setShowModal] = useState(false);
   const [position, setPosition] = useState(0);
-  const [percentage, setPercentage] = useState(0);
   const [room, setRoom] = useState("");
   const handleClick = async () => {
-    setTemp(<Spinner text={""} />);
+    setTemp(<Spinner />);
     if (!user.section) {
       new Promise(async (resolve, reject) => {
         try {
@@ -43,15 +43,24 @@ export default function DownloadTimetable({ timetable, section = "" }) {
     return;
   };
   return (
-    <div className="cursor-pointer" title="download timetable">
-      <div onClick={() => handleClick()}>{temp}</div>
+    <div>
+      <IconButton label="Download timetable" onClick={() => handleClick()}>
+        {temp}
+      </IconButton>
       {user && timetable && (
         <CustomModal
           isOpen={showModal}
           onRequestClose={() => setShowModal(false)}
+          label="Download timetable"
         >
           {showModal && (
-            <div className="flex flex-col gap-3 items-center">
+            <div className="flex w-[calc(100vw-2rem)] max-w-3xl flex-col items-center gap-4 rounded-panel bg-raised p-4 text-ink">
+              <div className="w-full">
+                <h2 className="text-heading">Download timetable</h2>
+                <p className="text-small text-ink-2">
+                  Swipe to pick a style. {position + 1} of {variants.length}
+                </p>
+              </div>
               <HorizontalScroll
                 elements={variants.map((v, i) => {
                   return (
@@ -65,21 +74,20 @@ export default function DownloadTimetable({ timetable, section = "" }) {
                   );
                 })}
                 position={position}
-                setPercentage={setPercentage}
+                setPercentage={() => {}}
                 setPosition={setPosition}
                 updatePosition={true}
               />
               <div className="flex gap-3">
-                <button
-                  className="p-2 bg-red-400 hidden lg:block rounded-md"
+                <Button
+                  variant="secondary"
                   onClick={() => {
                     setShowModal(false);
                   }}
                 >
                   Close
-                </button>
-                <button
-                  className="p-2 bg-blue-400 rounded-md"
+                </Button>
+                <Button
                   onClick={() => {
                     generateTimetable(
                       timetable,
@@ -90,8 +98,8 @@ export default function DownloadTimetable({ timetable, section = "" }) {
                     );
                   }}
                 >
-                  download
-                </button>
+                  Download
+                </Button>
               </div>
             </div>
           )}
@@ -111,14 +119,14 @@ function CreateCanvas({ user, timetable, variant, room }) {
       false,
       room
     );
-    canvas.className = "w-[100%] lg:w-[60%] object-contain";
+    canvas.className = "w-full object-contain";
     canvasRef.current.replaceChildren(canvas);
     setIsRendered(true);
   }, [room, timetable, user, variant]);
   return (
     <div
       ref={canvasRef}
-      className=" p-1 flex flex-col items-center justify-center"
+      className="flex flex-col items-center justify-center"
     ></div>
   );
 }

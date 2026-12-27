@@ -1,59 +1,67 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import React from "react";
-import Progress from "./Progress";
+import Meter from "./ui/Meter";
 
+const REQUIRED_PERCENTAGE = 75;
+
+/** One subject in the attendance register. */
 export default function Card({ data }) {
+  const percentage = Number(data.percetage);
+  const short = data.margin < 0;
+
   return (
-    <div className="flex gap-3 flex-col p-3 rounded-md bg-gradient-to-r from-blue-800 to-slate-800 text-white">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-4 border-b border-rule px-5 py-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_20rem_6rem] lg:items-center lg:gap-x-12">
       <div>
-        <h2 className="font-bold text-lg">{data.title}</h2>
-        <h3 className="text-sm font-medium">
+        <h2 className="text-heading">{data.title}</h2>
+        <p className="mt-0.5 text-small text-ink-3">
+          {data.code}
+          <span aria-hidden> · </span>
           <Link
             href={
               "https://www.srmist.edu.in/?s=" + data.faculty.split(".").at(-1)
             }
             target="_blank"
-            className="hover:underline"
+            className="text-ink-2 hover:text-pen hover:underline"
           >
             {data.faculty}
-            <ExternalLink className="inline ml-1 h-4 w-4 -mt-1" />
+            <ExternalLink
+              aria-hidden
+              className="-mt-0.5 ml-1 inline h-3.5 w-3.5"
+            />
           </Link>
-        </h3>
+        </p>
       </div>
-      <p className="text-sm -mt-2 font-medium text-orange-300">{data.code}</p>
-      <div className="flex justify-between">
-        <div className="flex flex-col gap-3">
-          {data.margin < 0 ? (
-            <p className="text-sm -mt-1 font-medium text-red-400">
-              Required: {Number(data.margin) * -1}
-            </p>
-          ) : (
-            <p className="text-sm -mt-1 font-medium text-green-400">
-              Margin: {data.margin}
-            </p>
-          )}
-          <div className="flex gap-3">
-            <div className="flex items-center flex-col">
-              <p className="text-xs font-medium">Total</p>
-              <p className="text-xs font-medium">{data.conducted}</p>
-            </div>
-            <div className="flex items-center flex-col text-red-400">
-              <p className="text-xs font-medium">Abs</p>
-              <p className="text-xs font-medium">{data.absent}</p>
-            </div>
-            <div className="flex items-center flex-col text-green-400">
-              <p className="text-xs font-medium">Present</p>
-              <p className="text-xs font-medium">
-                {Number(data.conducted) - Number(data.absent)}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div>
-          <Progress percentage={Number(data.percetage)} width={70} />
+
+      <p
+        className={`text-right lg:order-last ${short ? "text-redpen" : "text-ink"}`}
+      >
+        <span className="block font-condensed text-figure">
+          {Math.abs(data.margin)}
+        </span>
+        <span className="text-small font-medium">
+          {short ? "required" : "margin"}
+        </span>
+      </p>
+
+      <div className="col-span-2 lg:col-span-1">
+        <Meter
+          value={percentage}
+          threshold={REQUIRED_PERCENTAGE}
+          label={`${data.title} attendance`}
+        />
+        <div className="mt-2.5 flex justify-between text-small text-ink-2">
+          <span
+            className={`font-semibold ${short ? "text-redpen" : "text-ink"}`}
+          >
+            {percentage}%
+          </span>
+          <span>
+            {Number(data.conducted) - Number(data.absent)} present,{" "}
+            {data.absent} absent of {data.conducted}
+          </span>
         </div>
       </div>
-    </div>
+    </li>
   );
 }

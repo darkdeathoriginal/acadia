@@ -1,25 +1,38 @@
 import React from "react";
 
-export default function Tablecard({ time, name, isDay }) {
+/** One class on the day's time rail. Longer classes get proportionally taller rows. */
+export default function Tablecard({ time, title, type, room, isDay }) {
+  const [start, end] = time.split(" - ");
+  const now = isDay && isTimeInRange(time);
+  const muted = now ? "text-on-marker" : "text-ink-3";
+
   return (
-    <div
-      className={
-        "flex text-white justify-between bg-slate-700 rounded-md p-2 gap-3" +
-        (isDay && isTimeInRange(time)
-          ? "border-solid border-red-500 border-2"
-          : "")
-      }
+    <li
+      aria-current={now ? "time" : undefined}
+      className={`grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-5 border-b border-rule px-5 py-4 md:px-10 ${
+        now ? "bg-marker text-on-marker" : ""
+      }`}
+      style={{ minHeight: `${(toMinutes(end) - toMinutes(start)) * 0.09}rem` }}
     >
-      <div className="flex flex-col items-center">
-        <p>{time.split("-")[0]}</p>
-        <p>⬇️</p>
-        <p>{time.split("-")[1]}</p>
+      <p>
+        <span className="block font-condensed text-heading">{start}</span>
+        <span className={`text-small ${muted}`}>{end}</span>
+      </p>
+      <div>
+        <h2 className="text-heading">{title}</h2>
+        <p className={`mt-0.5 text-small ${now ? "" : "text-ink-2"}`}>
+          {[type === "LAB" ? "Lab" : type, room].filter(Boolean).join(" · ")}
+          {now && <strong className="font-semibold"> · Now</strong>}
+        </p>
       </div>
-      <div className="flex bg-slate-900 px-10 items-center rounded-md">
-        <p>{name}</p>
-      </div>
-    </div>
+    </li>
   );
+}
+
+/** Minutes since midnight. The timetable uses 12-hour times with no am/pm. */
+export function toMinutes(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return (hours < 7 ? hours + 12 : hours) * 60 + minutes;
 }
 
 function isTimeInRange(rangeString) {
