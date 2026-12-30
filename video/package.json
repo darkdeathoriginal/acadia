@@ -1,0 +1,22 @@
+{
+  "name": "acadia-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "stills": "node render.mjs --stills",
+    "sound": "python3 soundtrack.py dist/soundtrack.wav",
+    "render": "node build.mjs && python3 soundtrack.py dist/soundtrack.wav && node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/red-hat-display": "^5.0.0",
+    "@fontsource-variable/red-hat-text": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "lucide-react": "^0.510.0",
+    "playwright": "1.63.0",
+    "postcss": "8.4.31",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "tailwindcss": "3.3.3"
+  }
+}
